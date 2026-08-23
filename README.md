@@ -13,7 +13,3 @@ This is a very basic GUI written in Pythin using TKinter which allows some of th
 5. Enter all of your credentials and server connection information, hit **Save Settings** to write the information to .softether_gui_config.json which is automatically generated. **WARNING:** *Your password is saved in plain text in the .json file*
 6. Hit connect and then Configure Interface. In the console output you should then only see your original default route listed along with your new IPv4 address further up in the output.
 7. The status button gives the output of the AccountStatusGet command.
-
-
-
-*This project was made with some help from AI since I am a very novice coder. I did read through the code and test run it multiple times on multiple machines with no issues.*
