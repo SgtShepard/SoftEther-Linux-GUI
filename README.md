@@ -7,7 +7,7 @@ This is a very basic GUI written in Python using TKinter which allows some of th
 ## Usage instructions:
 
 1. Download and install the latest version of SoftEther VPN client software for linux from: https://www.softether-download.com/?product=softether
-2. Git clone the releas files into the **vpnclient** folder wherever you installed it. 
+2. Git clone the release files into the **vpnclient** folder wherever you installed it. 
 3. Make both the .py and .sh file executable with permissions and give the necessary groups and users read/write/execute permissions 
 4. Run the softether_gui.py file and hit **Start vpnclient**, you will be prompted for your sudo password. 
 5. Enter all of your credentials and server connection information, hit **Save Settings** to write the information to .softether_gui_config.json which is automatically generated. **WARNING:** *Your password is saved in plain text in the .json file*
