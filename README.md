@@ -16,4 +16,4 @@ This is a very basic GUI written in Pythin using TKinter which allows some of th
 
 
 
-This project was made with some help from AI since I am a very novice coder. I did read through the code and test run it multiple times on multiple machines with no issues.
+*This project was made with some help from AI since I am a very novice coder. I did read through the code and test run it multiple times on multiple machines with no issues.*
