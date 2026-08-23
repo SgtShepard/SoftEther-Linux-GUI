@@ -2,7 +2,7 @@
 
 ## Description
 
-This is a very basic GUI written in Pythin using TKinter which allows some of the basic functions of SoftEther VPN to be interacted with using GUI elements instead of using the "vpncmd" interface. **This is not a replacement for that as it does not have all the functions added as UI elements.** This utility also fixes an issue where linux clients are handed only IPv6 addresses and the vpn network interface gets added as a default route, meaning you lose internet access. The .sh file, when run from the Python GUI fixes this by disabling IPv6 to that vpn interface, requesting a new IPv4 address from the VPN's DHCP server using the dhclient package and deleting the default route added by SoftEther VPN. This utility is written on Fedora and has only been tested on Fedora, some functions might not be available or work out of the box with other distro's.
+This is a very basic GUI written in Pythin using TKinter which allows some of the basic functions of SoftEther VPN to be interacted with using GUI elements instead of using the "vpncmd" interface. **This is not a replacement for that as it does not have all the functions added as UI elements.** This utility also fixes an issue where linux clients are handed only IPv6 addresses and the vpn network interface gets added as a default route, meaning you lose internet access. The .sh file, when run from the Python GUI fixes this by disabling IPv6 to that vpn interface, requesting a new IPv4 address from the VPN's DHCP server using the dhclient package and deleting the default route added by SoftEther VPN. This utility is written for Fedora and has only been tested on Fedora, some functions might not be available or work out of the box with other distro's.
 
 ## Usage instructions:
 
