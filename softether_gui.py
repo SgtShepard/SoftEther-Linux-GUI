@@ -161,7 +161,7 @@ def apply_theme(root):
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Yannick's Shitty GUI V0.9")
+        root.title("SoftEther Quick Connect")
         root.minsize(480, 480)
         apply_theme(root)
 
@@ -184,7 +184,7 @@ class App:
             row=2, column=0, columnspan=2, sticky="w", pady=(0, 14)
         )
 
-        labels = ["Username", "Password", "Hub Name", "Server IP", "Port"]
+        labels = ["Username", "Password", "Hub Name", "Server IP", "Port", "Max TCP Connections"]
         self.vars = {}
         for i, label in enumerate(labels, start=3):
             ttk.Label(top, text=label + ":").grid(row=i, column=0, sticky="w", pady=4, padx=(0, 10))
@@ -193,6 +193,7 @@ class App:
             ttk.Entry(top, textvariable=var, show=show, width=30).grid(row=i, column=1, pady=4, sticky="w")
             self.vars[label] = var
         self.vars["Port"].set("443")
+        self.vars["Max TCP Connections"].set("1")
 
         last = self.config.get("last_settings", {})
         for label in labels:
@@ -202,14 +203,14 @@ class App:
         self.encrypt = tk.BooleanVar(value=last.get("encrypt", True))
         self.compress = tk.BooleanVar(value=last.get("compress", False))
         ttk.Checkbutton(top, text="Use Encryption", variable=self.encrypt).grid(
-            row=8, column=0, columnspan=2, sticky="w", pady=(10, 2)
+            row=9, column=0, columnspan=2, sticky="w", pady=(10, 2)
         )
         ttk.Checkbutton(top, text="Use Compression", variable=self.compress).grid(
-            row=9, column=0, columnspan=2, sticky="w", pady=2
+            row=10, column=0, columnspan=2, sticky="w", pady=2
         )
 
         btns = ttk.Frame(top)
-        btns.grid(row=10, column=0, columnspan=2, pady=(14, 4), sticky="w")
+        btns.grid(row=11, column=0, columnspan=2, pady=(14, 4), sticky="w")
 
         button_labels = [
             "Start vpnclient", "Save Settings", "Connect", "Configure Interface",
@@ -220,11 +221,11 @@ class App:
 
         self.btn_start = filled_button(btns, "Start vpnclient", self.safe(self.start_vpnclient), width=btn_w)
         self.btn_start.grid(row=0, column=0, padx=(0, 6), pady=(0, 6))
-        self.btn_save = filled_button(btns, "Save Settings", self.safe(self.save), width=btn_w)
+        self.btn_save = tonal_button(btns, "Save Settings", self.safe(self.save), width=btn_w)
         self.btn_save.grid(row=0, column=1, padx=6, pady=(0, 6))
         self.btn_connect = filled_button(btns, "Connect", self.safe(self.connect), width=btn_w)
         self.btn_connect.grid(row=0, column=2, padx=6, pady=(0, 6))
-        self.btn_configure = filled_button(btns, "Configure Interface", self.safe(self.configure_interface), width=btn_w)
+        self.btn_configure = tonal_button(btns, "Configure Interface", self.safe(self.configure_interface), width=btn_w)
         self.btn_configure.grid(row=0, column=3, padx=(6, 0), pady=(0, 6))
 
         self.btn_disconnect = tonal_button(btns, "Disconnect", self.safe(self.disconnect), width=btn_w)
@@ -331,10 +332,19 @@ class App:
         hub = self.vars["Hub Name"].get()
         ip = self.vars["Server IP"].get()
         port = self.vars["Port"].get()
+        maxtcp = self.vars["Max TCP Connections"].get()
 
-        if not all([user, pw, hub, ip, port]):
+        if not all([user, pw, hub, ip, port, maxtcp]):
             messagebox.showerror("Missing info", "Please fill in all fields.")
             return
+
+        if not maxtcp.isdigit() or not (1 <= int(maxtcp) <= 32):
+            messagebox.showerror("Invalid value", "Max TCP Connections must be a whole number from 1 to 32.")
+            return
+
+        # Disconnect first - can't delete/recreate the account while it's connected:
+        _, text = self.run_vpncmd("AccountDisconnect", ACCOUNT_NAME)
+        self.log(text)
 
         # Best-effort prep steps - harmless if they "fail" (e.g. nothing to delete yet):
         _, text = self.run_vpncmd("NicCreate", NIC_NAME)
@@ -367,9 +377,13 @@ class App:
         self.log(text)
         results.append(ok)
 
+        ok, text = self.run_vpncmd("AccountDetailSet", ACCOUNT_NAME, f"/MAXTCP:{maxtcp}")
+        self.log(text)
+        results.append(ok)
+
         self.config["last_settings"] = {
             "Username": user, "Password": pw, "Hub Name": hub, "Server IP": ip, "Port": port,
-            "encrypt": self.encrypt.get(), "compress": self.compress.get(),
+            "Max TCP Connections": maxtcp, "encrypt": self.encrypt.get(), "compress": self.compress.get(),
         }
         save_config(self.config)
         self.log("--- Settings saved ---")
